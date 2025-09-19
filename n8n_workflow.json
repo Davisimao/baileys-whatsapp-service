@@ -1,0 +1,91 @@
+{
+  "name": "Piada diária via Baileys",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyDay",
+              "hour": 9,
+              "minute": 0
+            }
+          ],
+          "timezone": "America/Sao_Paulo"
+        }
+      },
+      "id": "Cron",
+      "name": "Cron 09:00",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "piada",
+              "value": "Por que o livro foi ao médico? Porque estava com muitas páginas doendo. 😅"
+            }
+          ]
+        }
+      },
+      "id": "Set",
+      "name": "IA (exemplo: piada)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/send-message",
+        "options": {},
+        "jsonParameters": true,
+        "authentication": "none",
+        "sendBinaryData": false,
+        "requestMethod": "POST",
+        "bodyParametersJson": "{\"to\": \"55DDDNUMERODOSEUVO\", \"text\": \"\\ud83c\\udf1e Bom dia, v\\u00f4! Piada do dia:\\n{{$json.piada}}\"}"
+      },
+      "id": "HTTP",
+      "name": "Enviar via Baileys",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        780,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Cron 09:00": {
+      "main": [
+        [
+          {
+            "node": "IA (exemplo: piada)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA (exemplo: piada)": {
+      "main": [
+        [
+          {
+            "node": "Enviar via Baileys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
